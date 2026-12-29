@@ -1,1 +1,856 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão Pessoal VB</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@0.468.0"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* TELA DE LOGIN */
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #102a43, #2563eb);
+}
+
+.login-box {
+    background: white;
+    padding: 35px;
+    width: 100%;
+    max-width: 390px;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px #0003;
+}
+
+.login-logo {
+    width: 70px;
+    height: 70px;
+    background: #dbeafe;
+    color: #2563eb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+}
+
+.login-logo svg {
+    width: 36px;
+    height: 36px;
+}
+
+.login-box h1 {
+    text-align: center;
+    color: #163354;
+    font-size: 27px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    margin: 10px 0 28px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #2563eb;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 45px;
+}
+
+.show-password {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.login-button {
+    width: 100%;
+    background: #2563eb;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-button:hover {
+    background: #1d4ed8;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.restricted {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 22px;
+}
+
+.message {
+    font-size: 13px;
+    color: #dc2626;
+    text-align: center;
+    margin-top: 15px;
+}
+
+/* CABEÇALHO */
+
+header {
+    background: #163354;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 3px 10px #0002;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-title h1 {
+    font-size: 23px;
+}
+
+.header-title p {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 5px;
+}
+
+.header-icon {
+    width: 35px;
+    height: 35px;
+}
+
+.logout {
+    background: #ffffff15;
+    color: white;
+    border: 1px solid #ffffff40;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logout:hover {
+    background: #dc2626;
+}
+
+/* PAINEL PRINCIPAL */
+
+.dashboard {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    width: 100%;
+    max-width: 1050px;
+    margin: auto;
+    padding: 30px 25px;
+    flex: 1;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    color: #163354;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.date {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 12px;
+}
+
+/* MÓDULOS */
+
+.modules {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.module {
+    background: white;
+    border-radius: 12px;
+    border-top: 4px solid var(--color);
+    padding: 22px 12px;
+    text-align: center;
+    text-decoration: none;
+    color: #1e293b;
+    box-shadow: 0 3px 10px #00000009;
+    transition: 0.2s;
+}
+
+.module:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #00000015;
+}
+
+.module-icon {
+    width: 55px;
+    height: 55px;
+    background: var(--light);
+    color: var(--color);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+}
+
+.module-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.module h3 {
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+
+.module p {
+    font-size: 12px;
+    color: #64748b;
+}
+
+footer {
+    text-align: center;
+    padding: 18px;
+    background: #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    .modules {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    header {
+        padding: 15px;
+    }
+
+    .header-title h1 {
+        font-size: 18px;
+    }
+
+    main {
+        padding: 22px 15px;
+    }
+
+    .module {
+        padding: 18px 8px;
+    }
+
+    .header-icon {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TELA DE LOGIN -->
+
+<section id="loginScreen" class="login-container">
+
+    <div class="login-box">
+
+        <div class="login-logo">
+            <i data-lucide="shield-check"></i>
+        </div>
+
+        <h1>Gestão Pessoal</h1>
+
+        <p class="subtitle">
+            Sistema Integrado de Gestão
+        </p>
+
+        <form id="loginForm">
+
+            <label for="email">
+                E-mail do administrador
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Digite seu e-mail"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Senha</label>
+
+            <div class="password-field">
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Digite sua senha"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="show-password"
+                    id="togglePassword"
+                    aria-label="Mostrar ou ocultar senha"
+                >
+                    <i data-lucide="eye"></i>
+                </button>
+
+            </div>
+
+            <button
+                type="submit"
+                class="login-button"
+                id="loginButton"
+            >
+                Entrar no sistema
+            </button>
+
+        </form>
+
+        <p id="message" class="message" role="status"></p>
+
+        <p class="restricted">
+            Acesso exclusivo do administrador
+        </p>
+
+    </div>
+
+</section>
+
+<!-- DASHBOARD -->
+
+<section id="dashboardScreen" class="dashboard" hidden>
+
+    <header>
+
+        <div class="header-title">
+
+            <i
+                data-lucide="layout-dashboard"
+                class="header-icon"
+            ></i>
+
+            <div>
+                <h1>Gestão Pessoal VB</h1>
+                <p>Sistema Integrado de Gestão</p>
+            </div>
+
+        </div>
+
+        <button class="logout" id="logoutButton">
+            <i data-lucide="log-out"></i>
+            Sair
+        </button>
+
+    </header>
+
+    <main>
+
+        <div class="welcome">
+
+            <h2>Bem-vindo, Vinicius!</h2>
+
+            <p>
+                Selecione o módulo que deseja acessar.
+            </p>
+
+            <div class="date" id="currentDate"></div>
+
+        </div>
+
+        <div class="modules">
+
+            <!-- PROFISSIONAL -->
+
+            <a href="profissional.html"
+               class="module"
+               style="--color:#2563eb; --light:#eff6ff">
+
+                <div class="module-icon">
+                    <i data-lucide="briefcase-business"></i>
+                </div>
+
+                <h3>Profissional</h3>
+                <p>Trabalho e carreira</p>
+
+            </a>
+
+            <!-- FINANCEIRO -->
+
+            <a href="financeiro.html"
+               class="module"
+               style="--color:#15803d; --light:#f0fdf4">
+
+                <div class="module-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+
+                <h3>Financeiro</h3>
+                <p>Receitas e despesas</p>
+
+            </a>
+
+            <!-- EDUCACIONAL -->
+
+            <a href="educacional.html"
+               class="module"
+               style="--color:#7c3aed; --light:#f5f3ff">
+
+                <div class="module-icon">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+
+                <h3>Educacional</h3>
+                <p>Cursos e formação</p>
+
+            </a>
+
+            <!-- PESSOAL -->
+
+            <a href="pessoal.html"
+               class="module"
+               style="--color:#0891b2; --light:#ecfeff">
+
+                <div class="module-icon">
+                    <i data-lucide="users"></i>
+                </div>
+
+                <h3>Pessoal</h3>
+                <p>Vida e família</p>
+
+            </a>
+
+            <!-- DOCUMENTOS -->
+
+            <a href="documentos.html"
+               class="module"
+               style="--color:#d97706; --light:#fffbeb">
+
+                <div class="module-icon">
+                    <i data-lucide="folder-open"></i>
+                </div>
+
+                <h3>Documentos</h3>
+                <p>Arquivos pessoais</p>
+
+            </a>
+
+            <!-- PATRIMÔNIO -->
+
+            <a href="patrimonio.html"
+               class="module"
+               style="--color:#475569; --light:#f1f5f9">
+
+                <div class="module-icon">
+                    <i data-lucide="house"></i>
+                </div>
+
+                <h3>Patrimônio</h3>
+                <p>Bens e veículos</p>
+
+            </a>
+
+            <!-- SAÚDE -->
+
+            <a href="saude.html"
+               class="module"
+               style="--color:#dc2626; --light:#fef2f2">
+
+                <div class="module-icon">
+                    <i data-lucide="heart-pulse"></i>
+                </div>
+
+                <h3>Saúde</h3>
+                <p>Consultas e exames</p>
+
+            </a>
+
+            <!-- AGENDA -->
+
+            <a href="agenda.html"
+               class="module"
+               style="--color:#0d9488; --light:#f0fdfa">
+
+                <div class="module-icon">
+                    <i data-lucide="calendar-days"></i>
+                </div>
+
+                <h3>Agenda</h3>
+                <p>Compromissos pessoais</p>
+
+            </a>
+
+            <!-- SERASA -->
+
+            <a href="serasa.html"
+               class="module"
+               style="--color:#db2777; --light:#fdf2f8">
+
+                <div class="module-icon">
+                    <i data-lucide="chart-no-axes-combined"></i>
+                </div>
+
+                <h3>Serasa</h3>
+                <p>Score, dívidas e acordos</p>
+
+            </a>
+
+        </div>
+
+        <p id="dashboardMessage"
+           class="message"
+           role="status"></p>
+
+    </main>
+
+    <footer>
+        Gestão Pessoal VB &copy;
+        <span id="year"></span>
+        | Vinicius Bordim | Acesso restrito
+    </footer>
+
+</section>
+
+<script>
+
+/* ======================================
+   CONFIGURAÇÃO DO SUPABASE
+   PREENCHER NA PRÓXIMA ETAPA
+====================================== */
+
+const SUPABASE_URL = "COLE_AQUI_A_URL_DO_PROJETO";
+
+const SUPABASE_KEY = "COLE_AQUI_A_CHAVE_PUBLICA";
+
+/* ======================================
+   ELEMENTOS DO SISTEMA
+====================================== */
+
+const loginScreen =
+    document.getElementById("loginScreen");
+
+const dashboardScreen =
+    document.getElementById("dashboardScreen");
+
+const loginForm =
+    document.getElementById("loginForm");
+
+const loginButton =
+    document.getElementById("loginButton");
+
+const message =
+    document.getElementById("message");
+
+const password =
+    document.getElementById("password");
+
+let client = null;
+
+/* ======================================
+   INICIALIZAÇÃO
+====================================== */
+
+if (window.lucide) {
+    lucide.createIcons();
+}
+
+document.getElementById("currentDate").textContent =
+    new Date().toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+/* ======================================
+   MOSTRAR E OCULTAR SENHA
+====================================== */
+
+document.getElementById("togglePassword")
+    .addEventListener("click", function () {
+
+        password.type =
+            password.type === "password"
+            ? "text"
+            : "password";
+
+        this.innerHTML =
+            password.type === "password"
+            ? '<i data-lucide="eye"></i>'
+            : '<i data-lucide="eye-off"></i>';
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    });
+
+/* ======================================
+   CONTROLE DAS TELAS
+====================================== */
+
+function showDashboard() {
+
+    loginScreen.hidden = true;
+    dashboardScreen.hidden = false;
+
+    message.textContent = "";
+    password.value = "";
+
+}
+
+function showLogin() {
+
+    dashboardScreen.hidden = true;
+    loginScreen.hidden = false;
+
+    password.value = "";
+
+}
+
+/* ======================================
+   AUTENTICAÇÃO
+====================================== */
+
+async function initialize() {
+
+    if (
+        !SUPABASE_URL.startsWith("https://") ||
+        SUPABASE_KEY.startsWith("COLE_AQUI")
+    ) {
+        message.textContent =
+            "Aguardando configuração do Supabase.";
+        loginButton.disabled = true;
+        return;
+    }
+
+    try {
+
+        client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY
+        );
+
+        client.auth.onAuthStateChange(
+            (event, session) => {
+
+                if (session) {
+                    showDashboard();
+                } else {
+                    showLogin();
+                }
+
+            }
+        );
+
+        const { data, error } =
+            await client.auth.getSession();
+
+        if (error) {
+            throw error;
+        }
+
+        if (data.session) {
+            showDashboard();
+        } else {
+            showLogin();
+        }
+
+    } catch (error) {
+
+        showLogin();
+
+        message.textContent =
+            "Não foi possível conectar ao Supabase.";
+
+        loginButton.disabled = true;
+
+    }
+
+}
+
+/* ======================================
+   REALIZAR LOGIN
+====================================== */
+
+loginForm.addEventListener(
+    "submit",
+    async function (event) {
+
+        event.preventDefault();
+
+        if (!client) {
+            message.textContent =
+                "Supabase ainda não configurado.";
+            return;
+        }
+
+        const email =
+            document.getElementById("email")
+                .value.trim();
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Entrando...";
+        message.textContent = "";
+
+        try {
+
+            const { data, error } =
+                await client.auth.signInWithPassword({
+                    email: email,
+                    password: password.value
+                });
+
+            if (error || !data.session) {
+                message.textContent =
+                    "E-mail ou senha inválidos.";
+                return;
+            }
+
+            showDashboard();
+
+        } catch (error) {
+
+            message.textContent =
+                "Erro de conexão. Tente novamente.";
+
+        } finally {
+
+            loginButton.disabled = false;
+            loginButton.textContent =
+                "Entrar no sistema";
+
+        }
+
+    }
+);
+
+/* ======================================
+   SAIR DO SISTEMA
+====================================== */
+
+document.getElementById("logoutButton")
+    .addEventListener("click", async function () {
+
+        if (!client) return;
+
+        this.disabled = true;
+
+        try {
+
+            const { error } =
+                await client.auth.signOut();
+
+            if (error) throw error;
+
+            showLogin();
+
+        } catch (error) {
+
+            document.getElementById(
+                "dashboardMessage"
+            ).textContent =
+                "Não foi possível sair. Tente novamente.";
+
+        } finally {
+
+            this.disabled = false;
+
+        }
+
+    });
+
+initialize();
+
+</script>
+
+</body>
+</html>
+
